@@ -59,4 +59,22 @@ function login(){if(pin.value==='2026'){isAdmin=true;loginPanel.classList.add('h
 function logout(){isAdmin=false;adminContent.classList.remove('show');loginPanel.classList.remove('hidden');pin.value=''}
 document.getElementById('logoutBtn').onclick=logout;
 render();
+</script><script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyCgL5e7-j5gQcnpgwS_wytuFZnOvwJJKDI",
+    authDomain: "classmeet-2026.firebaseapp.com",
+    projectId: "classmeet-2026",
+    storageBucket: "classmeet-2026.firebasestorage.app",
+    messagingSenderId: "866485031672",
+    appId: "1:866485031672:web:6a29f0ec4afce569c3e10d"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
 </script></body></html>
