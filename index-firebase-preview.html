@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CLASSMEET 2026</title>
+<style>
+:root{--ink:#182321;--muted:#71807b;--bg:#f4f6f3;--green:#174f43;--line:#e5ebe6;--red:#a53d36}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{background:var(--green);color:white;padding:28px 18px}header .wrap,main{max-width:980px;margin:auto}.wrap{padding:0 18px}
+header small{letter-spacing:.16em;font-weight:700;color:#dce9a8}h1{font-size:clamp(27px,6vw,42px);line-height:1.08;margin:8px 0}header p{color:#d9e6df;margin:8px 0 0}
+main{padding:0 18px 48px}nav{display:flex;gap:8px;overflow:auto;padding:14px 0}
+nav button{border:1px solid var(--line);background:white;color:var(--ink);padding:10px 14px;border-radius:999px;white-space:nowrap;font-weight:650}
+nav button.active,.primary{background:var(--green);color:white;border-color:var(--green)}
+.status{font-size:12px;color:var(--muted);padding:0 0 10px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:18px;margin:10px 0;box-shadow:0 4px 18px #152c1c08}
+.panel h2{font-size:19px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{background:#f0f5ee;border-radius:14px;padding:15px}.stat b{display:block;font-size:25px;color:var(--green)}
+.muted{color:var(--muted)}.empty{padding:20px;text-align:center;color:var(--muted);background:#f8faf8;border-radius:12px}
+input,select{width:100%;padding:12px;border:1px solid #d8e1da;border-radius:10px;background:white;font:inherit;margin:5px 0 12px}
+label{font-size:13px;font-weight:700}button{cursor:pointer;font:inherit}.action{border:0;border-radius:10px;padding:11px 15px;font-weight:700;background:#e9f0e9;color:var(--green)}
+.action.primary{background:var(--green);color:white}.action.danger{background:#fff0ee;color:var(--red)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.item{border-top:1px solid var(--line);padding:12px 0}.item:first-child{border-top:0}
+.hidden{display:none!important}.medals{font-weight:750;color:var(--green)}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><small>MADRASAH • CLASSMEET</small><h1>CLASSMEET 2026</h1><p>Kompetisi, sportivitas, dan kebersamaan.</p></div></header>
+<main>
+<nav id="nav"><button class="active" data-page="home">Beranda</button><button data-page="schedule">Jadwal</button><button data-page="results">Hasil Lomba</button><button data-page="ranking">Klasemen</button><button data-page="admin">Admin</button></nav>
+<div class="status" id="status">Menghubungkan ke database…</div>
+<section id="home" class="page">
+<div class="grid"><div class="stat"><span class="muted">Jumlah kelas</span><b>16</b></div><div class="stat"><span class="muted">Jadwal lomba</span><b id="eventCount">0</b></div><div class="stat"><span class="muted">Hasil tercatat</span><b id="resultCount">0</b></div></div>
+<div class="panel"><h2>Selamat datang!</h2><p class="muted">Pantau jadwal pertandingan, hasil setiap lomba, dan perolehan medali seluruh kelas melalui halaman ini.</p></div>
+<div class="panel"><h2>Klasemen sementara</h2><div id="homeRanking"></div></div></section>
+<section id="schedule" class="page hidden"><div class="panel"><h2>Jadwal pertandingan</h2><div id="scheduleList"></div></div></section>
+<section id="results" class="page hidden"><div class="panel"><h2>Hasil lomba</h2><div id="resultList"></div></div></section>
+<section id="ranking" class="page hidden"><div class="panel"><h2>Perolehan medali</h2><div id="rankingList"></div></div></section>
+<section id="admin" class="page hidden">
+<div class="panel" id="loginPanel"><h2>Login panitia</h2><p class="muted">Masuk menggunakan email dan kata sandi admin Firebase.</p><label>Email admin</label><input id="email" type="email" autocomplete="username" placeholder="Email admin"><label>Kata sandi</label><input id="password" type="password" autocomplete="current-password" placeholder="Kata sandi"><button class="action primary" id="loginBtn">Masuk</button><p id="loginError" class="muted"></p></div>
+<div id="adminPanel" class="hidden">
+<div class="panel"><div class="row"><h2>Panel admin</h2><button class="action" id="logoutBtn">Keluar</button></div><p class="muted">Perubahan tersimpan ke database dan dapat dilihat semua pengunjung.</p></div>
+<div class="panel"><h2>Tambah jadwal</h2><label>Nama lomba</label><input id="eventName" placeholder="Contoh: Futsal Putra"><div class="row"><div><label>Tanggal</label><input id="eventDate" type="date"></div><div><label>Waktu</label><input id="eventTime" type="time"></div></div><label>Lokasi / keterangan</label><input id="eventPlace" placeholder="Contoh: Lapangan utama"><button class="action primary" id="addEvent">Simpan jadwal</button></div>
+<div class="panel"><h2>Input hasil lomba</h2><label>Nama lomba</label><input id="resultName" placeholder="Nama lomba"><div class="row"><div><label>Juara 1</label><select id="gold"></select></div><div><label>Juara 2</label><select id="silver"></select></div><div><label>Juara 3</label><select id="bronze"></select></div></div><button class="action primary" id="addResult">Simpan hasil</button></div>
+<div class="panel"><h2>Kelola data</h2><div id="adminData"></div></div></div></section>
+<footer>CLASSMEET 2026 • Data diperbarui oleh panitia</footer>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCgL5e7-j5qGcnpgwS_wytuFZnOvwJJKDI",
+  authDomain: "classmeet-2026.firebaseapp.com",
+  projectId: "classmeet-2026",
+  storageBucket: "classmeet-2026.firebasestorage.app",
+  messagingSenderId: "866485031672",
+  appId: "1:866485031672:web:6a29f0ec4afce569c3e10d"
+};
+const classes=["X-A","X-B","X-C","X-D","X-E","X-F","XI-F.1","XI-F.2","XI-F.3","XI-F.4","XI-F.5","XII-F.1","XII-F.2","XII-F.3","XII-F.4","XII-F.5"];
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),dataRef=doc(db,"classmeet","main");
+let data={events:[],results:[]},currentUser=null,busy=false;
+const $=id=>document.getElementById(id);
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function ranking(){const m=Object.fromEntries(classes.map(c=>[c,{name:c,gold:0,silver:0,bronze:0}]));for(const r of data.results){if(m[r.gold])m[r.gold].gold++;if(m[r.silver])m[r.silver].silver++;if(m[r.bronze])m[r.bronze].bronze++;}return Object.values(m).sort((a,b)=>b.gold-a.gold||b.silver-a.silver||b.bronze-a.bronze||a.name.localeCompare(b.name));}
+function rankHTML(){return ranking().map((r,i)=>`<div class="item row"><strong>${i+1}. ${esc(r.name)}</strong><span class="medals">🥇 ${r.gold} &nbsp; 🥈 ${r.silver} &nbsp; 🥉 ${r.bronze}</span></div>`).join("")||'<div class="empty">Belum ada hasil lomba.</div>';}
+function render(){
+ $("eventCount").textContent=data.events.length;$("resultCount").textContent=data.results.length;
+ $("homeRanking").innerHTML=rankHTML();$("rankingList").innerHTML=rankHTML();
+ $("scheduleList").innerHTML=data.events.length?data.events.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(e=>`<div class="item"><strong>${esc(e.name)}</strong><div class="muted">${esc(e.date||"Tanggal belum ditentukan")} • ${esc(e.time||"")} • ${esc(e.place||"Lokasi belum ditentukan")}</div></div>`).join(""):'<div class="empty">Jadwal belum tersedia.</div>';
+ $("resultList").innerHTML=data.results.length?data.results.map(r=>`<div class="item"><strong>${esc(r.name)}</strong><div>🥇 ${esc(r.gold)} &nbsp; 🥈 ${esc(r.silver)} &nbsp; 🥉 ${esc(r.bronze)}</div></div>`).join(""):'<div class="empty">Hasil lomba belum tersedia.</div>';
+ $("adminData").innerHTML='<h3>Jadwal</h3>'+(data.events.map((e,i)=>`<div class="item row"><span>${esc(e.name)} — ${esc(e.date)}</span><button class="action danger" data-delete-event="${i}">Hapus</button></div>`).join("")||'<p class="muted">Belum ada jadwal.</p>')+'<h3>Hasil</h3>'+(data.results.map((r,i)=>`<div class="item row"><span>${esc(r.name)}</span><button class="action danger" data-delete-result="${i}">Hapus</button></div>`).join("")||'<p class="muted">Belum ada hasil.</p>');
+}
+async function save(){if(!currentUser){alert("Silakan login sebagai admin.");return;}if(busy)return;busy=true;$("status").textContent="Menyimpan perubahan…";try{await setDoc(dataRef,{events:data.events,results:data.results,updatedAt:new Date().toISOString()});$("status").textContent="Data tersimpan dan tersinkron.";}catch(e){console.error(e);$("status").textContent="Gagal menyimpan. Periksa koneksi dan Firestore Rules.";alert("Data gagal disimpan: "+e.message);}finally{busy=false;}}
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(!b)return;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.page));});
+classes.forEach(c=>["gold","silver","bronze"].forEach(id=>{const o=document.createElement("option");o.value=c;o.textContent=c;$(id).append(o);}));
+$("loginBtn").onclick=async()=>{$("loginError").textContent="";try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}catch(e){$("loginError").textContent="Login gagal. Periksa email dan kata sandi.";console.error(e);}};
+$("logoutBtn").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,user=>{currentUser=user;$("loginPanel").classList.toggle("hidden",!!user);$("adminPanel").classList.toggle("hidden",!user);$("status").textContent=user?"Login admin aktif.":"Mode publik — hanya dapat melihat data.";});
+$("addEvent").onclick=async()=>{const name=$("eventName").value.trim();if(!name){alert("Isi nama lomba terlebih dahulu.");return;}data.events.push({name,date:$("eventDate").value,time:$("eventTime").value,place:$("eventPlace").value.trim()});await save();$("eventName").value="";$("eventPlace").value="";};
+$("addResult").onclick=async()=>{const name=$("resultName").value.trim(),gold=$("gold").value,silver=$("silver").value,bronze=$("bronze").value;if(!name){alert("Isi nama lomba terlebih dahulu.");return;}if(new Set([gold,silver,bronze]).size!==3){alert("Kelas juara 1, 2, dan 3 harus berbeda.");return;}data.results.push({name,gold,silver,bronze});await save();$("resultName").value="";};
+$("adminData").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.deleteEvent!==undefined){data.events.splice(Number(b.dataset.deleteEvent),1);await save();}if(b.dataset.deleteResult!==undefined){data.results.splice(Number(b.dataset.deleteResult),1);await save();}});
+onSnapshot(dataRef,snap=>{if(snap.exists()){const d=snap.data();data={events:Array.isArray(d.events)?d.events:[],results:Array.isArray(d.results)?d.results:[]};}else data={events:[],results:[]};render();$("status").textContent=currentUser?"Data tersinkron • admin aktif":"Data tersinkron • mode publik";},err=>{console.error(err);$("status").textContent="Tidak dapat membaca database. Periksa Firestore Rules dan koneksi.";});
+render();
+</script>
+</body>
+</html>
